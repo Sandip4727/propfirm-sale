@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropFirm Platform — Full Source Code For Sale</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g: #00FFB0;
+    --gb: #00C896;
+    --b: #1A8FFF;
+    --gold: #F5C842;
+    --red: #FF4D6A;
+    --bg: #080C10;
+    --bg2: #0D1117;
+    --bg3: #111720;
+    --card: #131A24;
+    --border: #1E2A38;
+    --border2: #263040;
+    --txt: #E8EDF5;
+    --muted: #5A6880;
+    --muted2: #8090A8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; color: var(--g); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--txt); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { color: var(--muted2); font-size: 14px; text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--txt); }
+  .nav-cta {
+    background: var(--g); color: #000; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 13px; padding: 10px 22px; border-radius: 8px;
+    text-decoration: none; transition: background .2s;
+  }
+  .nav-cta:hover { background: #00e09a; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 120px 20px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 800px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,255,176,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,255,176,0.08); border: 1px solid rgba(0,255,176,0.2);
+    color: var(--g); font-size: 12px; font-weight: 500; letter-spacing: 1px;
+    padding: 7px 16px; border-radius: 100px; margin-bottom: 28px; text-transform: uppercase;
+  }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--g); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.3)} }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(38px, 6vw, 72px); line-height: 1.05;
+    letter-spacing: -2px; margin-bottom: 24px; max-width: 900px;
+  }
+  .hero h1 .accent { color: var(--g); }
+  .hero h1 .dim { color: var(--muted2); }
+  .hero-sub {
+    font-size: clamp(15px, 2vw, 18px); color: var(--muted2);
+    max-width: 620px; margin-bottom: 44px; font-weight: 300; line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 60px; }
+  .btn-primary {
+    background: var(--g); color: #000; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 15px; padding: 15px 34px; border-radius: 10px;
+    text-decoration: none; transition: all .2s; border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: #00e09a; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--txt); font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 15px; padding: 15px 34px; border-radius: 10px;
+    text-decoration: none; border: 1px solid var(--border2); cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-secondary:hover { border-color: var(--muted2); }
+
+  /* HERO STATS */
+  .hero-stats {
+    display: flex; gap: 0; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; background: var(--card);
+  }
+  .stat-item { padding: 18px 32px; text-align: center; border-right: 1px solid var(--border); }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; color: var(--g); }
+  .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 3px; }
+
+  /* SECTION */
+  section { padding: 90px 20px; max-width: 1140px; margin: 0 auto; }
+  .section-tag {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--g); font-weight: 600; margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(28px, 4vw, 44px); letter-spacing: -1.5px;
+    line-height: 1.1; margin-bottom: 16px;
+  }
+  .section-sub { color: var(--muted2); font-size: 16px; max-width: 560px; line-height: 1.7; margin-bottom: 50px; }
+
+  /* DIVIDER */
+  .full-divider { border: none; border-top: 1px solid var(--border); max-width: 100%; margin: 0; }
+
+  /* MODULES GRID */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2px; background: var(--border); border-radius: 14px; overflow: hidden; }
+  .module-card {
+    background: var(--card); padding: 32px 28px;
+    transition: background .2s;
+  }
+  .module-card:hover { background: #161E2C; }
+  .module-icon { font-size: 24px; margin-bottom: 14px; }
+  .module-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+  .module-desc { font-size: 13.5px; color: var(--muted2); line-height: 1.6; margin-bottom: 16px; }
+  .module-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11px; padding: 4px 10px; border-radius: 5px; font-weight: 500;
+    background: rgba(0,200,150,0.08); color: var(--gb); border: 1px solid rgba(0,200,150,0.15);
+  }
+  .tag-blue { background: rgba(26,143,255,0.08); color: #5AB4FF; border-color: rgba(26,143,255,0.15); }
+  .tag-gold { background: rgba(245,200,66,0.08); color: #F5C842; border-color: rgba(245,200,66,0.15); }
+  .tag-red { background: rgba(255,77,106,0.08); color: #FF7088; border-color: rgba(255,77,106,0.15); }
+  .tag-purple { background: rgba(167,139,250,0.08); color: #C4B5FD; border-color: rgba(167,139,250,0.15); }
+
+  /* FEATURES LIST */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .feature-item {
+    display: flex; gap: 14px; padding: 20px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .feature-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--g);
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .feature-text { font-size: 13.5px; color: var(--muted2); line-height: 1.6; }
+  .feature-text strong { color: var(--txt); font-weight: 500; display: block; margin-bottom: 3px; }
+
+  /* TECH STACK */
+  .stack-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .stack-chip {
+    padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border2); color: var(--muted2); background: var(--card);
+    transition: all .2s;
+  }
+  .stack-chip:hover { color: var(--txt); border-color: var(--muted); }
+  .stack-chip.primary { color: var(--g); border-color: rgba(0,200,150,0.25); background: rgba(0,200,150,0.06); }
+  .stack-chip.blue { color: #5AB4FF; border-color: rgba(26,143,255,0.25); background: rgba(26,143,255,0.06); }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .price-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 32px 28px; position: relative; transition: border-color .2s;
+  }
+  .price-card:hover { border-color: var(--border2); }
+  .price-card.featured {
+    border-color: var(--g); background: linear-gradient(160deg, #0D1F18 0%, var(--card) 100%);
+  }
+  .popular-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--g); color: #000; font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700; padding: 4px 16px; border-radius: 100px; white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .price-tier { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+  .price-amount { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 38px; letter-spacing: -2px; color: var(--txt); margin-bottom: 4px; }
+  .price-amount .currency { font-size: 20px; color: var(--muted2); vertical-align: top; margin-top: 8px; display: inline-block; }
+  .price-range { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .price-divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .price-features { list-style: none; }
+  .price-features li {
+    font-size: 13.5px; color: var(--muted2); padding: 7px 0;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .price-features li::before { content: '✓'; color: var(--g); font-weight: 700; flex-shrink: 0; }
+  .price-features li.no::before { content: '×'; color: var(--muted); }
+  .price-features li.no { color: var(--muted); }
+  .price-btn {
+    display: block; text-align: center; margin-top: 24px; padding: 13px;
+    border-radius: 8px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+    text-decoration: none; transition: all .2s; cursor: pointer; border: none; width: 100%;
+  }
+  .price-btn.outline { background: transparent; color: var(--txt); border: 1px solid var(--border2); }
+  .price-btn.outline:hover { border-color: var(--muted2); }
+  .price-btn.solid { background: var(--g); color: #000; }
+  .price-btn.solid:hover { background: #00e09a; }
+  .price-btn.gold-btn { background: var(--gold); color: #000; }
+  .price-btn.gold-btn:hover { background: #f7d44a; }
+
+  /* WHERE TO SELL */
+  .sell-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .sell-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+    transition: border-color .2s;
+  }
+  .sell-card:hover { border-color: var(--border2); }
+  .sell-card.best { border-color: rgba(245,200,66,0.3); }
+  .sell-platform { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+  .sell-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; border-radius: 4px; margin-bottom: 10px; }
+  .badge-best { background: rgba(245,200,66,0.12); color: var(--gold); }
+  .badge-good { background: rgba(26,143,255,0.1); color: #5AB4FF; }
+  .badge-ok { background: rgba(90,100,120,0.15); color: var(--muted2); }
+  .sell-desc { font-size: 13px; color: var(--muted2); line-height: 1.6; margin-bottom: 14px; }
+  .sell-meta { display: flex; justify-content: space-between; font-size: 12px; }
+  .sell-meta span { color: var(--muted); }
+  .sell-meta strong { color: var(--txt); }
+
+  /* FAQ */
+  .faq-list { display: flex; flex-direction: column; gap: 2px; border-radius: 12px; overflow: hidden; background: var(--border); }
+  .faq-item { background: var(--card); }
+  .faq-q {
+    width: 100%; background: none; border: none; text-align: left;
+    padding: 22px 26px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: var(--txt);
+  }
+  .faq-q:hover { color: var(--g); }
+  .faq-q .arrow { color: var(--muted); font-size: 18px; transition: transform .2s; flex-shrink: 0; }
+  .faq-q.open .arrow { transform: rotate(45deg); color: var(--g); }
+  .faq-a { display: none; padding: 0 26px 22px; font-size: 14px; color: var(--muted2); line-height: 1.7; }
+  .faq-a.open { display: block; }
+
+  /* CTA SECTION */
+  .cta-section {
+    text-align: center; padding: 100px 20px;
+    background: linear-gradient(180deg, var(--bg) 0%, #050A0E 100%);
+    border-top: 1px solid var(--border);
+  }
+  .cta-section h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(28px,5vw,52px); letter-spacing: -2px; margin-bottom: 16px; }
+  .cta-section p { color: var(--muted2); font-size: 16px; max-width: 500px; margin: 0 auto 36px; }
+  .contact-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 40px; }
+  .contact-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 26px; text-decoration: none; color: var(--muted2); font-size: 14px;
+    display: flex; align-items: center; gap: 10px; transition: all .2s;
+  }
+  .contact-card:hover { border-color: var(--border2); color: var(--txt); }
+  .contact-icon { font-size: 20px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border); padding: 28px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--muted);
+  }
+
+  /* UTILITY */
+  .green { color: var(--g); }
+  .gold { color: var(--gold); }
+  .blue { color: #5AB4FF; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .line-chart-mock {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; height: 180px; display: flex; align-items: flex-end; gap: 3px; overflow: hidden;
+  }
+  .bar { background: rgba(0,200,150,0.2); border-radius: 3px 3px 0 0; flex: 1; transition: background .2s; animation: barGrow .8s ease forwards; transform-origin: bottom; }
+  .bar:hover { background: rgba(0,200,150,0.5); }
+  @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .hero-stats { flex-direction: column; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .stat-item:last-child { border-bottom: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PROP<span>FIRM</span></div>
+  <div class="nav-links">
+    <a href="#modules">Modules</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#sell">Where to Buy</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a href="#pricing" class="nav-cta">View Pricing →</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Full Source Code — Available Now</div>
+  <h1>The Complete<br><span class="accent">Prop Trading Firm</span><br><span class="dim">Platform</span></h1>
+  <p class="hero-sub">Production-ready Forex & Crypto prop firm software. C++ engine, React dashboard, Laravel API, live price feeds. Launch your own funded trader business in weeks — not months.</p>
+  <div class="hero-actions">
+    <a href="#pricing" class="btn-primary">Buy Source Code</a>
+    <a href="#modules" class="btn-secondary">Explore Modules</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">679+</div><div class="stat-lbl">Source Files</div></div>
+    <div class="stat-item"><div class="stat-num">5</div><div class="stat-lbl">Modules</div></div>
+    <div class="stat-item"><div class="stat-num">28</div><div class="stat-lbl">Trading Pairs</div></div>
+    <div class="stat-item"><div class="stat-num">10K</div><div class="stat-lbl">Traders Tested</div></div>
+    <div class="stat-item"><div class="stat-num">50ns</div><div class="stat-lbl">Engine Latency</div></div>
+  </div>
+</div>
+
+<hr class="full-divider">
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="section-tag">What's Included</div>
+  <div class="two-col" style="margin-bottom: 60px;">
+    <div>
+      <h2 class="section-title">5 Production-Grade Modules</h2>
+      <p class="section-sub" style="margin-bottom: 0;">Every component you need to run a funded trader program from day one. No third-party engine licenses. No monthly SaaS fees. You own it all.</p>
+    </div>
+    <div>
+      <div class="line-chart-mock" id="bars"></div>
+      <p style="font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px;">Source files per module</p>
+    </div>
+  </div>
+
+  <div class="modules-grid">
+    <div class="module-card">
+      <div class="module-icon">⚙️</div>
+      <div class="module-title">C++ Trading Engine</div>
+      <div class="module-desc">Custom-built matching engine with lock-free queues, memory pools, and a 3-thread pipeline. Handles trailing stops, IOC/FOK orders, real-time drawdown, and automatic breach handling.</div>
+      <div class="module-tags">
+        <span class="tag">C++17</span>
+        <span class="tag">~50ns latency</span>
+        <span class="tag">Multi-threaded</span>
+        <span class="tag">42 .cpp files</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🛡️</div>
+      <div class="module-title">Fraud Detection System</div>
+      <div class="module-desc">4 advanced detectors: Latency Arbitrage, Copy Trading (4D scoring), Bot/EA Detection, Tick Scalping, and Hedging Abuse. Confidence-weighted auto-suspend.</div>
+      <div class="module-tags">
+        <span class="tag-red tag">Anti-fraud</span>
+        <span class="tag-red tag">Auto-suspend</span>
+        <span class="tag-red tag">4 Algorithms</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">⚛️</div>
+      <div class="module-title">React Frontend</div>
+      <div class="module-desc">Full-featured SPA with Admin portal (20+ screens), Trader dashboard (25+ screens), and public website. Real-time WebSocket feeds for live positions and equity.</div>
+      <div class="module-tags">
+        <span class="tag-blue tag">React 18</span>
+        <span class="tag-blue tag">Vite</span>
+        <span class="tag-blue tag">103 files</span>
+        <span class="tag-blue tag">WebSocket</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🔗</div>
+      <div class="module-title">Laravel REST API</div>
+      <div class="module-desc">213-file Laravel 10 backend. JWT + 2FA auth, Stripe & CoinGate payments, KYC workflow, payout management, affiliate system, hub credits, and audit logging.</div>
+      <div class="module-tags">
+        <span class="tag-gold tag">Laravel 10</span>
+        <span class="tag-gold tag">JWT Auth</span>
+        <span class="tag-gold tag">Stripe</span>
+        <span class="tag-gold tag">CoinGate</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">📡</div>
+      <div class="module-title">Price Bridge</div>
+      <div class="module-desc">Node.js service pulling live prices from Binance WebSocket, Frankfurter API, and Yahoo Finance. Pushes 28 symbols to the engine every 100ms with circuit-breaker protection.</div>
+      <div class="module-tags">
+        <span class="tag-purple tag">Node.js</span>
+        <span class="tag-purple tag">28 symbols</span>
+        <span class="tag-purple tag">100ms push</span>
+        <span class="tag-purple tag">FREE feeds</span>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🧪</div>
+      <div class="module-title">Load Test Suite</div>
+      <div class="module-desc">k6 test suite with 5 scenarios: smoke, ramp-up, sustained (1,000 traders), spike (10,000 traders), and 2-hour soak test for memory leak detection.</div>
+      <div class="module-tags">
+        <span class="tag">k6</span>
+        <span class="tag">10K traders</span>
+        <span class="tag">5 scenarios</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider">
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag">Deep Feature List</div>
+  <h2 class="section-title">Everything Built. Nothing Missing.</h2>
+  <p class="section-sub">Over 6–12 months of senior engineering work. Here's what you're getting.</p>
+  <div class="features-grid">
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Advanced Matching Engine</strong>Trailing stops, partial fills, IOC/FOK/GTD time-in-force, STOP_LIMIT 2-phase execution</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Real-Time Risk Engine</strong>Tick-by-tick drawdown tracking, max lot enforcement, weekend holding rules, best day rule</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Liquidity Simulator</strong>EMA tick smoothing, news event latency spikes (5×), session-aware spread multipliers</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Multi-Phase Challenges</strong>Automated pass/fail evaluation with configurable targets, drawdown limits, and progression</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Stripe + CoinGate Payments</strong>Webhook-driven automatic account activation for card and crypto payments</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>KYC / AML Workflow</strong>Document upload, admin review queue, automated email notifications on status change</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Affiliate Program</strong>Full referral tracking, commission calculation, public affiliate landing page</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Live Trading Terminal</strong>Integrated terminal with real-time price feeds, open positions, and order management</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Account Scaling System</strong>Dynamic profit splits and automated funded account progression logic</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Audit Trail</strong>Immutable log of all sensitive actions: logins, profile changes, trades, risk breaches</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>Swing Mode Engine</strong>Separate rule set for swing trading accounts with distinct holding rules</div></div>
+    <div class="feature-item"><div class="feature-dot"></div><div class="feature-text"><strong>News Calendar</strong>Blocks or flags trades during high-impact economic news events automatically</div></div>
+  </div>
+</section>
+
+<hr class="full-divider">
+
+<!-- TECH STACK -->
+<section>
+  <div class="section-tag">Technology Stack</div>
+  <h2 class="section-title">Built With Industry-Standard Tools</h2>
+  <p class="section-sub">No exotic dependencies. Everything runs on standard, well-documented technology your team already knows.</p>
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <div>
+      <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Core Engine</div>
+      <div class="stack-row">
+        <span class="stack-chip primary">C++17</span>
+        <span class="stack-chip primary">CMake</span>
+        <span class="stack-chip primary">spdlog</span>
+        <span class="stack-chip primary">Lock-Free SPSC Queue</span>
+        <span class="stack-chip primary">MemoryPool</span>
+        <span class="stack-chip primary">EventBus</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Backend</div>
+      <div class="stack-row">
+        <span class="stack-chip blue">Laravel 10</span>
+        <span class="stack-chip blue">PHP 8.2</span>
+        <span class="stack-chip blue">JWT Auth</span>
+        <span class="stack-chip blue">MySQL</span>
+        <span class="stack-chip blue">Redis</span>
+        <span class="stack-chip blue">Soketi/Pusher</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Frontend</div>
+      <div class="stack-row">
+        <span class="stack-chip">React 18</span>
+        <span class="stack-chip">Vite</span>
+        <span class="stack-chip">WebSocket</span>
+        <span class="stack-chip">TailwindCSS</span>
+        <span class="stack-chip">React Router</span>
+        <span class="stack-chip">Context API</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Integrations</div>
+      <div class="stack-row">
+        <span class="stack-chip">Stripe</span>
+        <span class="stack-chip">CoinGate</span>
+        <span class="stack-chip">Binance WS</span>
+        <span class="stack-chip">Frankfurter API</span>
+        <span class="stack-chip">Yahoo Finance</span>
+        <span class="stack-chip">Twelve Data</span>
+        <span class="stack-chip">Google TOTP 2FA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider">
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-tag">Pricing</div>
+  <h2 class="section-title">One-Time Payment. Full Ownership.</h2>
+  <p class="section-sub">No subscriptions, no revenue share. Buy it once and it's yours forever. Comparable white-label solutions cost $2,000–$5,000 per month with no source access.</p>
+
+  <div class="pricing-grid">
+    <!-- Starter -->
+    <div class="price-card">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount"><span class="currency">$</span>4,999</div>
+      <div class="price-range">up to $7,999 depending on negotiation</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li>Full source code (all 5 modules)</li>
+        <li>Single-use license</li>
+        <li>Documentation & README files</li>
+        <li class="no">No setup support</li>
+        <li class="no">No customizations</li>
+        <li class="no">No resale rights</li>
+      </ul>
+      <button class="price-btn outline" onclick="document.getElementById('contact').scrollIntoView()">Contact to Buy</button>
+    </div>
+
+    <!-- Standard (featured) -->
+    <div class="price-card featured">
+      <div class="popular-badge">★ RECOMMENDED</div>
+      <div class="price-tier">Standard</div>
+      <div class="price-amount"><span class="currency">$</span>14,999</div>
+      <div class="price-range">up to $20,000 with support package</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li>Full source code (all 5 modules)</li>
+        <li>Single white-label license</li>
+        <li>Full documentation package</li>
+        <li>30 days email support</li>
+        <li>Deployment assistance</li>
+        <li class="no">No resale rights</li>
+      </ul>
+      <button class="price-btn solid" onclick="document.getElementById('contact').scrollIntoView()">Buy Now — Best Value</button>
+    </div>
+
+    <!-- Enterprise -->
+    <div class="price-card">
+      <div class="price-tier">Enterprise</div>
+      <div class="price-amount"><span class="currency">$</span>35,000</div>
+      <div class="price-range">up to $50,000 exclusive rights</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li>Full source code (all 5 modules)</li>
+        <li><strong>Exclusive license</strong> — no resale to others</li>
+        <li>Full documentation package</li>
+        <li>90 days priority support</li>
+        <li>Custom branding setup</li>
+        <li>1 round of customization</li>
+      </ul>
+      <button class="price-btn gold-btn" onclick="document.getElementById('contact').scrollIntoView()">Inquire — Enterprise</button>
+    </div>
+  </div>
+
+  <div style="margin-top: 28px; padding: 20px 24px; background: rgba(0,200,150,0.06); border: 1px solid rgba(0,200,150,0.15); border-radius: 10px; display: flex; gap: 14px; align-items: flex-start;">
+    <div style="font-size: 20px; flex-shrink:0;">💡</div>
+    <div>
+      <div style="font-size: 14px; font-weight: 500; margin-bottom: 4px;">Why this is worth every dollar</div>
+      <div style="font-size: 13px; color: var(--muted2); line-height: 1.6;">Comparable white-label platforms like DXTrade or TradeLocker charge <strong style="color:var(--txt)">$2,000–$5,000/month</strong> with zero source access. Hiring a team to build this from scratch would cost <strong style="color:var(--txt)">$80,000–$150,000+</strong> and take 12+ months. This is a production-ready, fully-tested platform — for a one-time fee.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider">
+
+<!-- WHERE TO BUY / SELL -->
+<section id="sell">
+  <div class="section-tag">Buy It On</div>
+  <h2 class="section-title">Available On These Platforms</h2>
+  <p class="section-sub">Find this listing on multiple marketplaces — or contact directly for the best price.</p>
+  <div class="sell-grid">
+    <div class="sell-card best">
+      <div class="sell-platform">Direct Contact</div>
+      <div><span class="sell-badge badge-best">★ Best Deal</span></div>
+      <div class="sell-desc">Contact the seller directly via email, WhatsApp, or LinkedIn for the best negotiated price and fastest response. No platform fees — you save 5–30%.</div>
+      <div class="sell-meta"><span>Commission</span><strong class="green">0% — You save the most</strong></div>
+    </div>
+    <div class="sell-card best">
+      <div class="sell-platform">Acquire.com</div>
+      <div><span class="sell-badge badge-best">★ Top Marketplace</span></div>
+      <div class="sell-desc">Trusted by serious buyers and investors. NDA-protected listings. Best for enterprise buyers with capital. Zero commission on your first deal.</div>
+      <div class="sell-meta"><span>Commission</span><strong>0–2%</strong></div>
+    </div>
+    <div class="sell-card best">
+      <div class="sell-platform">Flippa.com</div>
+      <div><span class="sell-badge badge-best">★ High Traffic</span></div>
+      <div class="sell-desc">Large pool of buyers looking for ready-made software and SaaS assets. List under "Source Code" category. Works well for $15K–$40K listings.</div>
+      <div class="sell-meta"><span>Commission</span><strong>5–10%</strong></div>
+    </div>
+    <div class="sell-card">
+      <div class="sell-platform">CodeCanyon (Envato)</div>
+      <div><span class="sell-badge badge-good">Good Volume</span></div>
+      <div class="sell-desc">Best for lower-priced licensing to developers. High traffic but lower buyer quality. Good for passive income at $999–$4,999 price point.</div>
+      <div class="sell-meta"><span>Commission</span><strong>30–55%</strong></div>
+    </div>
+    <div class="sell-card">
+      <div class="sell-platform">LinkedIn Outreach</div>
+      <div><span class="sell-badge badge-best">★ Highest ROI</span></div>
+      <div class="sell-desc">Search "prop firm founder", "funded trader program", "FTMO competitor" on LinkedIn. Direct DM to operators converts better than any marketplace.</div>
+      <div class="sell-meta"><span>Commission</span><strong class="green">0%</strong></div>
+    </div>
+    <div class="sell-card">
+      <div class="sell-platform">Gumroad / Direct Site</div>
+      <div><span class="sell-badge badge-ok">Self-Hosted</span></div>
+      <div class="sell-desc">Build a simple landing page (like this one!) and sell directly. Full control over pricing, messaging, and buyer communication.</div>
+      <div class="sell-meta"><span>Commission</span><strong>10%</strong></div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider">
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-tag">FAQ</div>
+  <h2 class="section-title">Common Questions</h2>
+  <div class="faq-list" style="margin-top: 40px;">
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">What exactly do I get when I buy? <span class="arrow">+</span></button>
+      <div class="faq-a">You receive the complete source code for all 5 modules: the C++ trading engine (~679+ files), the React frontend, the Laravel API backend, the Node.js price bridge, and the k6 load test suite. Everything needed to deploy a live prop firm platform.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Do I need to be a developer to use this? <span class="arrow">+</span></button>
+      <div class="faq-a">You or your team will need developer experience, particularly with C++/CMake for the engine, PHP/Laravel for the backend, and React for the frontend. With the Standard or Enterprise license, setup support is included to help you get deployed.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">What trading pairs are supported? <span class="arrow">+</span></button>
+      <div class="faq-a">The price bridge covers 28 symbols: 20 Forex pairs (all major and cross pairs), 5 Crypto pairs (BTC, ETH, LTC, XRP, SOL), and 3 commodities (Gold, Silver, Oil). All sourced from free APIs — no paid market data license required.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Can I rebrand and white-label this? <span class="arrow">+</span></button>
+      <div class="faq-a">Yes. The Standard and Enterprise licenses include full white-label rights. You can rename the platform, customize the frontend branding, change the domain, and present it as your own product to your traders.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">How does payment processing work? <span class="arrow">+</span></button>
+      <div class="faq-a">The platform has built-in Stripe integration (cards, bank transfers) and CoinGate integration (crypto payments: BTC, ETH, and 70+ altcoins). Both use webhook-driven automatic account activation upon payment confirmation.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">What server/hosting is required? <span class="arrow">+</span></button>
+      <div class="faq-a">The C++ engine is recommended to run on a Linux VPS (4+ cores, 8GB RAM) for production. The Laravel API needs standard PHP hosting or a VPS. The price bridge and frontend can run on any Node.js host. A $40–$80/month VPS setup can handle thousands of traders at launch.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Is this legal to operate as a prop firm? <span class="arrow">+</span></button>
+      <div class="faq-a">This is software only — you are responsible for ensuring your business model and jurisdiction comply with applicable financial regulations. Many prop firms operate without retail trading licenses by using simulated/demo accounts for the challenge phase. Consult a financial/legal advisor for your specific country.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section" id="contact">
+  <div class="section-tag" style="display:inline-block">Get In Touch</div>
+  <h2>Ready to Launch Your<br><span style="color: var(--g)">Prop Firm?</span></h2>
+  <p>Contact directly for pricing, a live demo, or a custom package. Serious inquiries only — enterprise buyers welcome.</p>
+  <a href="#pricing" class="btn-primary" style="font-size: 16px; padding: 16px 40px;">View Pricing Options</a>
+  <div class="contact-grid">
+    <a href="mailto:koltesandip3030@gmail.com" class="contact-card"><span class="contact-icon">✉️</span> Email the Seller</a>
+    <a href="https://linkedin.com" class="contact-card" target="_blank"><span class="contact-icon">💼</span> LinkedIn</a>
+    <a href="https://wa.me/" class="contact-card" target="_blank"><span class="contact-icon">💬</span> WhatsApp</a>
+    <a href="https://acquire.com" class="contact-card" target="_blank"><span class="contact-icon">🛒</span> View on Acquire.com</a>
+    <a href="https://flippa.com" class="contact-card" target="_blank"><span class="contact-icon">📋</span> View on Flippa</a>
+  </div>
+</div>
+
+<footer>
+  <div style="font-family: 'Syne', sans-serif; font-weight: 700; color: var(--muted2);">PROPFIRM PLATFORM</div>
+  <div>Full source code · All rights reserved · © 2026</div>
+  <div style="color: var(--g); font-weight: 500;">$12,000 – $50,000</div>
+</footer>
+
+<script>
+  // Animated bars for module chart
+  const barData = [363, 213, 103, 45, 1];
+  const labels = ['Engine', 'API', 'Frontend', 'Load', 'Price'];
+  const colors = ['rgba(0,200,150,0.5)', 'rgba(245,200,66,0.5)', 'rgba(26,143,255,0.5)', 'rgba(0,200,150,0.3)', 'rgba(167,139,250,0.5)'];
+  const barsEl = document.getElementById('bars');
+  const max = Math.max(...barData);
+  barData.forEach((v, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%';
+    const bar = document.createElement('div');
+    const pct = (v / max) * 100;
+    bar.style.cssText = `width:100%;background:${colors[i]};border-radius:4px 4px 0 0;transition:background .2s;animation:barGrow .8s ease ${i * 0.12}s both;height:${pct}%`;
+    bar.title = `${labels[i]}: ${v} files`;
+    const lbl = document.createElement('div');
+    lbl.textContent = labels[i];
+    lbl.style.cssText = 'font-size:10px;color:var(--muted);text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);height:50px;overflow:hidden';
+    wrapper.appendChild(bar);
+    wrapper.appendChild(lbl);
+    barsEl.appendChild(wrapper);
+  });
+
+  // FAQ toggle
+  function toggleFaq(btn) {
+    const ans = btn.nextElementSibling;
+    const isOpen = btn.classList.contains('open');
+    document.querySelectorAll('.faq-q.open').forEach(b => {
+      b.classList.remove('open');
+      b.nextElementSibling.classList.remove('open');
+    });
+    if (!isOpen) {
+      btn.classList.add('open');
+      ans.classList.add('open');
+    }
+  }
+
+  // Smooth nav scroll highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === `#${cur}` ? 'var(--g)' : '';
+    });
+  });
+</script>
+</body>
+</html>
